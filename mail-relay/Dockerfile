@@ -1,5 +1,5 @@
 # Mail relay – local stand-in for the Logic App email step (Role 3 – Shi Wang)
-FROM python:3.12-slim
+FROM python:3.15-slim
 WORKDIR /app
 COPY relay.py .
 RUN useradd --create-home relay
