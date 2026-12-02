@@ -14,7 +14,13 @@ test('a Microsoft sign-in gives a token with the email in lower case', () => {
   assert.equal(claims.email, 'visitor@outlook.com');
   assert.equal(claims.exp - claims.iat, 900);
 });
-for (const [name, value] of Object.entries({ missing: '', rubbish: '%%%', 'not JSON': Buffer.from('hi').toString('base64'), 'another provider': header({ identityProvider: 'github' }),
+test('a GitHub sign-in gives a token for github:<username> in lower case', () => {
+  const r = tokenResponse(header({ identityProvider: 'github', userDetails: 'SylviaAltor' }), KEY);
+  assert.equal(r.status, 200);
+  assert.equal(JSON.parse(Buffer.from(r.jsonBody.token.split('.')[1], 'base64url')).email, 'github:sylviaaltor');
+});
+for (const [name, value] of Object.entries({ missing: '', rubbish: '%%%', 'not JSON': Buffer.from('hi').toString('base64'), 'another provider': header({ identityProvider: 'twitter' }), 'bad GitHub name': header({ identityProvider: 'github', userDetails: 'two words' }),
+  'very long GitHub name': header({ identityProvider: 'github', userDetails: 'g'.repeat(40) }),
   'not signed in': header({ userRoles: ['anonymous'] }), 'no email': header({ userDetails: '' }), 'very long email': header({ userDetails: 'a'.repeat(300) }) })) {
   test(`no token when the sign-in header is: ${name}`, () => { assert.equal(readPrincipal(value), null); assert.equal(tokenResponse(value, KEY).status, 401); });
 }
