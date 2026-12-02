@@ -54,7 +54,10 @@ const { handle: localAuth } = require('../local-auth/server.js');
     await page.setViewportSize({ width: 320, height: 700 }); await scan('320px sign-in page'); await page.setViewportSize({ width: 1440, height: 1000 });
     await page.screenshot({ path: path.join(artifacts, 'sign-in.png') });
     await page.getByRole('link', { name: 'Sign in with Microsoft' }).click(); await page.getByRole('link', { name: /Local visitor/ }).click();
-    await page.getByText('View only').waitFor();
+    // exact: the badge says "View only"; the notice on the page says "Your account can view only."
+    await page.getByText('View only', { exact: true }).waitFor();
+    await page.locator('p:visible', { hasText: 'Your account can view only.' }).first().waitFor();
+    assert.equal(await page.getByText(/operator key/i).count(), 0, 'viewers are no longer asked for an operator key');
     assert(await page.getByRole('button', { name: 'Acknowledge TRK-001 TEMPERATURE' }).isDisabled());
     assert.equal((await page.request.post(`${url}/api/sim/trucks/TRK-001/fault`, { data: { scenario: 'door' }, headers: { Authorization: `Bearer ${(await (await page.request.get(`${url}/api/token`)).json()).token}` } })).status(), 403);
     await page.keyboard.press('Tab');
