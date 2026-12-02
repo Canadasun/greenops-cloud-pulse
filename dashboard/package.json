@@ -20,14 +20,14 @@
     "react-leaflet": "4.2.1"
   },
   "devDependencies": {
-    "@axe-core/playwright": "^4.13.0",
+    "@axe-core/playwright": "^4.14.1",
     "@testing-library/jest-dom": "6.9.1",
     "@testing-library/react": "16.3.3",
     "@vitejs/plugin-react": "4.7.0",
     "jsdom": "25.0.1",
-    "playwright": "1.64.1",
+    "playwright": "1.65.1",
     "typescript": "^7.0.2",
-    "vite": "6.4.5",
+    "vite": "6.4.6",
     "vitest": "4.1.12"
   }
 }
