@@ -21,4 +21,4 @@ channel is off and no alert gets an `sms_status`.
 Tests: `python -m pytest` – 104 tests (alert rules = Part 1 acceptance criteria, Fleet API, function registration, storage
 contract, reliability of email delivery, sign-in, SMS, and `test_efficiency.py`, which counts database requests so the 100-truck
 optimisations cannot quietly regress). With the Cosmos DB emulator running, `COSMOS_ENDPOINT=http://localhost:8081 python -m pytest`
-also runs the storage contract against Cosmos (143 tests).
+also runs the storage contract against Cosmos (144 tests).

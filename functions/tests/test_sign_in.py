@@ -21,7 +21,7 @@ KEY = "k" * 48
 def app(monkeypatch):
     monkeypatch.setenv("REPOSITORY", "memory")
     monkeypatch.setenv("SESSION_SIGNING_KEY", KEY)
-    monkeypatch.setenv("OPERATOR_EMAILS", json.dumps({"Dispatcher@Example.ca": "Dispatcher (Role 5)"}))
+    monkeypatch.setenv("OPERATOR_EMAILS", json.dumps({"Dispatcher@Example.ca": "Dispatcher (Role 5)", "github:SylviaAltor": "Ying Song"}))
     monkeypatch.setenv("FAULTS_READ_TOKEN", "f" * 40)
     monkeypatch.delenv("AUTH_MODE", raising=False)
     module = importlib.import_module("function_app")
@@ -72,6 +72,16 @@ def test_a_named_operator_can_act_and_the_server_records_who(app):
     alert_id = json.loads(call(app.get_alerts, t).get_body())["items"][0]["id"]
     done = call(app.ack_alert, t, "POST", b'{"user":"Someone else"}', alert_id=alert_id)
     assert done.status_code == 200 and json.loads(done.get_body())["acknowledged_by"] == "Dispatcher (Role 5)"
+
+
+def test_a_github_account_on_the_operator_list_can_act_and_others_only_view(app):
+    """Part 4: college accounts need admin consent for Microsoft sign-in, so GitHub accounts are accepted as github:<username>."""
+    t = token("github:sylviaaltor")
+    assert json.loads(call(app.get_session, t).get_body()) == {"user": "Ying Song", "can_operate": True}
+    assert call(app.set_fault, t, "POST", b'{"scenario":"door"}', truck_id="TRK-001").status_code == 200
+    other = token("github:someone-else")
+    assert json.loads(call(app.get_session, other).get_body()) == {"user": "github:someone-else", "can_operate": False}
+    assert call(app.set_fault, other, "POST", b'{"scenario":"none"}', truck_id="TRK-001").status_code == 403
 
 
 def test_trucks_read_their_faults_with_their_own_credential(app):

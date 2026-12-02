@@ -1,7 +1,8 @@
 // Sign-in state of the dashboard (F12, Role 5 – Idowu Ayeni).
-// Static Web Apps signs the person in (/.auth/…); /api/token then gives a 15-minute Fleet API token, kept only in memory.
+// Static Web Apps signs the person in with Microsoft or GitHub (/.auth/…); /api/token then gives a 15-minute Fleet API token, kept only in memory.
 const RENEW_BEFORE_MS = 2 * 60 * 1000;
 export const LOGIN_URL = '/.auth/login/aad?post_login_redirect_uri=/';
+export const GITHUB_LOGIN_URL = '/.auth/login/github?post_login_redirect_uri=/';
 export const LOGOUT_URL = '/.auth/logout?post_logout_redirect_uri=/';
 export class SignedOutError extends Error { constructor() { super('Your session has ended. Please sign in again.'); this.name = 'SignedOutError'; } }
 
