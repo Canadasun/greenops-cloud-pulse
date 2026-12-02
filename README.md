@@ -47,7 +47,7 @@ Email (Role 3): every alert is saved first with `email_status = pending`. On Azu
 
 SMS (Role 3, Part 4): temperature and humidity emergencies are also texted, at most 160 plain characters, through the same claim-and-retry pattern (`sms_status`). Locally the mail relay files each text as an `[SMS]` message in Mailpit.
 
-Sign-in (Role 5, Part 4): the dashboard shows nothing until the person signs in. Every Fleet API call carries the 15-minute session; `auth.py` lets any signed-in account read and only `OPERATOR_EMAILS` acknowledge alerts or set demo faults. Locally `local-auth` offers two sample people instead of Microsoft accounts and must never be exposed to a network.
+Sign-in (Role 5, Part 4): the dashboard shows nothing until the person signs in with a Microsoft or GitHub account. GitHub sign-in was added because Algonquin college Microsoft accounts need an administrator to approve the Static Web Apps sign-in app; a GitHub account is identified as `github:<username>`. Every Fleet API call carries the 15-minute session; `auth.py` lets any signed-in account read and only `OPERATOR_EMAILS` acknowledge alerts or set demo faults. Locally `local-auth` offers sample people instead of Microsoft and GitHub accounts and must never be exposed to a network.
 
 ## Azure design → local stand-in
 
@@ -117,7 +117,7 @@ that any team member with Contributor on the resource group starts with **Run no
 # 0. Once per subscription: the remote, versioned, locked home of the Terraform state (Role 2)
 bash scripts/bootstrap_tfstate.sh
 # 1. Infrastructure (Terraform, azurerm) – settings go in infra/terraform/azure.auto.tfvars (not committed),
-#    including operator_emails = { "<Microsoft account email>" = "<operator name>" } and a random
+#    including operator_emails = { "<Microsoft account email>" = "<operator name>", "github:<GitHub username>" = "<operator name>" } and a random
 #    delivery_callback_token (32+ chars); everyone else who signs in can only view. For SMS add
 #    sms_phones = { "<label>" = "<10-digit mobile number>" } (the numbers stay in Azure; leave it out to keep SMS off).
 #    State lives in Azure (storage account stgreenopsg3tfstate); you need Storage Blob Data Contributor on it.
@@ -164,15 +164,15 @@ python scripts/check_email_duplicates.py --since 2026-10-12                    #
 | Simulator | `cd simulator && python -m pytest` | 32 |
 | Broker security (live broker) | `python -m pytest broker/tests` | 5 |
 | Router | `cd broker/router && python -m pytest` | 11 |
-| Functions + storage contract | `cd functions && python -m pytest` (`COSMOS_ENDPOINT=http://localhost:8081` adds Cosmos integration cases) | 104 / 143 |
+| Functions + storage contract | `cd functions && python -m pytest` (`COSMOS_ENDPOINT=http://localhost:8081` adds Cosmos integration cases) | 105 / 144 |
 | Mail relay (email + SMS) | `cd mail-relay && python -m pytest` | 13 |
-| Sign-in token API | `cd swa-api && node --test` | 10 |
+| Sign-in token API | `cd swa-api && node --test` | 13 |
 | Load-test tools | `python -m pytest load` | 3 |
 | Scripts (duplicate-email check) | `python -m pytest scripts/tests` | 4 |
 | Dashboard | `cd dashboard && npm run typecheck && npm test` | 39 + API types |
 | Browser + accessibility regressions (Chromium) | `cd dashboard && npm run build && npm run test:browser` | 46 axe scans; sign-in, viewer vs operator, responsive views, keyboard/focus, outages |
 | **End to end** (whole system) | `docker compose -f docker-compose.yml -f e2e/compose.e2e.yml up -d --build && python -m pytest e2e` | 11 |
-| **Total in CI** | | **271** + 46 axe scans |
+| **Total in CI** | | **275** + 46 axe scans |
 | Live Azure check (manual, after a deploy) | `node e2e/azure_live_check.cjs` + `e2e/azure_live_backend.py` | 17 + 2 (passed 2026-11-27) |
 
 GitHub Actions (`.github/workflows/ci.yml`) runs every suite on each pull request and on each push to `main`, plus `terraform fmt`/`validate` and a parse check of every script. The Cosmos DB emulator image is pinned by digest in `docker-compose.yml` so a new preview release cannot break the storage tests.

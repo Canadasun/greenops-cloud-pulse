@@ -56,12 +56,12 @@ variable "cosmos_serverless" {
 }
 
 variable "operator_emails" {
-  description = "Microsoft account email -> display name of the people who may acknowledge alerts and set demo faults. Everyone else who signs in can only view."
+  description = "Microsoft account email, or github:<GitHub username>, -> display name of the people who may acknowledge alerts and set demo faults. Everyone else who signs in can only view."
   type        = map(string)
   default     = {}
   validation {
-    condition     = alltrue([for email, name in var.operator_emails : can(regex("^[^@ ]+@[^@ ]+$", email)) && length(trimspace(name)) > 0])
-    error_message = "Map each operator's email address to a nonempty name."
+    condition     = alltrue([for email, name in var.operator_emails : (can(regex("^[^@ ]+@[^@ ]+$", email)) || can(regex("^github:[A-Za-z0-9][A-Za-z0-9-]{0,38}$", email))) && length(trimspace(name)) > 0])
+    error_message = "Map each operator's email address or github:<username> to a nonempty name."
   }
 }
 variable "sms_phones" {

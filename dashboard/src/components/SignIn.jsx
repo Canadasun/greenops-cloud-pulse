@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { api } from '../api';
-import { LOGIN_URL, LOGOUT_URL, SignedOutError, onSignedOut, readPerson } from '../session';
+import { GITHUB_LOGIN_URL, LOGIN_URL, LOGOUT_URL, SignedOutError, onSignedOut, readPerson } from '../session';
 
 export function SignInPage({ ended }) {
   return <div className="sign-in"><main className="card" id="main">
@@ -8,8 +8,11 @@ export function SignInPage({ ended }) {
     <h1>GreenOps Cloud Pulse</h1>
     <p>Live cold-chain monitoring: where every refrigerated truck is, and whether its cargo is safe.</p>
     {ended && <p role="status" className="error">Your session has ended. Sign in again to continue.</p>}
-    <a className="button primary" href={LOGIN_URL}>Sign in with Microsoft</a>
-    <p className="small muted">Any Microsoft account can view the fleet. Only named dispatchers can acknowledge alerts or start demo faults.</p>
+    <div className="sign-in-options">
+      <a className="button primary" href={LOGIN_URL}>Sign in with Microsoft</a>
+      <a className="button" href={GITHUB_LOGIN_URL}>Sign in with GitHub</a>
+    </div>
+    <p className="small muted">Any Microsoft or GitHub account can view the fleet. Only named dispatchers can acknowledge alerts or start demo faults.</p>
   </main></div>;
 }
 

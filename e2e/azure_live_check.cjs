@@ -37,7 +37,10 @@ const openAlerts = async () => (await getJson('/alerts?status=OPEN')).body.items
     for (const p of ['/trucks', '/alerts', '/health', '/routes', '/sim/trucks', '/session']) assert.equal((await fetch(api + p)).status, 401, p);
     assert([401, 302].includes((await fetch(url + '/api/token', { redirect: 'manual' })).status), 'token without a Microsoft sign-in');
     assert.match((await fetch(url + '/.auth/login/aad', { redirect: 'manual' })).headers.get('location') || '', /login\.(microsoftonline|live)\.com|identity/);
-    pass('F12', 'without a Microsoft sign-in: sign-in page only, no token, every API view answers 401');
+    // GitHub sign-in is offered too (college Microsoft accounts need admin approval); other providers stay closed
+    await page.getByRole('link', { name: 'Sign in with GitHub' }).waitFor();
+    assert.match((await fetch(url + '/.auth/login/github', { redirect: 'manual' })).headers.get('location') || '', /github\.com|identity/);
+    pass('F12', 'without a sign-in: sign-in page (Microsoft or GitHub) only, no token, every API view answers 401');
     // From here the two sign-in answers are supplied by this script (a person cannot type a Microsoft password in a test).
     let current = 'viewer@example.com';
     await page.route('**/.auth/me', r => r.fulfill({ json: { clientPrincipal: { identityProvider: 'aad', userDetails: current, userRoles: ['authenticated'] } } }));
