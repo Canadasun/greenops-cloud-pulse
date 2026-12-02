@@ -67,6 +67,12 @@ const { handle: localAuth } = require('../local-auth/server.js');
     await scan('desktop overview, view only');
     await page.screenshot({ path: path.join(artifacts, 'desktop-overview.png'), fullPage: true });
     await page.getByRole('link', { name: 'Sign out' }).click(); await page.getByRole('link', { name: 'Sign in with Microsoft' }).waitFor();
+    // GitHub sign-in (college Microsoft accounts need admin consent): a GitHub account that is not on the list can view only
+    await page.getByRole('link', { name: 'Sign in with GitHub' }).click(); await page.getByRole('link', { name: /Local GitHub visitor/ }).click();
+    await page.getByText('View only', { exact: true }).waitFor();
+    await page.getByText('github:local-github-visitor').waitFor();
+    assert(await page.getByRole('button', { name: 'Acknowledge TRK-001 TEMPERATURE' }).isDisabled());
+    await page.getByRole('link', { name: 'Sign out' }).click(); await page.getByRole('link', { name: 'Sign in with GitHub' }).waitFor();
     await signIn('dispatcher@greenops.local'); await page.getByText('Browser operator').waitFor();
     await page.getByRole('button', { name: 'Acknowledge TRK-001 TEMPERATURE' }).click();
     await page.getByRole('status').filter({ hasText: 'acknowledged' }).waitFor();

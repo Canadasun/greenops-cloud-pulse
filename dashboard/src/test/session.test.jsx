@@ -45,6 +45,8 @@ test('a visitor who is not signed in sees the sign-in page and no data request i
   server({ '/.auth/me': json({ clientPrincipal: null }) });
   render(<SignInGate>{() => <p>fleet data</p>}</SignInGate>);
   expect(await screen.findByRole('link', { name: 'Sign in with Microsoft' })).toHaveAttribute('href', expect.stringMatching(/^\/\.auth\/login\/aad/));
+  // college accounts need admin consent for Microsoft sign-in, so GitHub is offered too
+  expect(screen.getByRole('link', { name: 'Sign in with GitHub' })).toHaveAttribute('href', expect.stringMatching(/^\/\.auth\/login\/github\?post_login_redirect_uri=\//));
   expect(screen.queryByText('fleet data')).toBeNull();
   expect(calls.map(([u]) => u)).toEqual(['/.auth/me']);
 });
