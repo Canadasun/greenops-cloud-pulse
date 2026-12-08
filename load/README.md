@@ -20,6 +20,12 @@ python load/loadtest.py --trucks 100 --minutes 5
 ```
 
 Results (2026-11-25, local): **3,000 of 3,000** readings stored, visible in **2.2 s at p95**, alert email in **1.1 s**.
+
+Results (2026-12-08, **Azure**, 10 minutes against IoT Hub F1 and the live Function app): **6,000 of 6,000** readings stored,
+0 lost, 0 publish errors, visible on the fleet view in **1.6 s median / 4.5 s at p95** (NFR-02: 5 s), alert email under
+load in **3.9 s** (NFR-01: 30 s). The 94 extra trucks were registered in IoT Hub and added to the Functions' reference data
+only for the test, then removed again (the demo fleet stays at 6). Note: when the load stops, the fleet watcher correctly
+raises OFFLINE alerts for the demo trucks, because the load tool does not send the final "parked" reading.
 Benchmark with 20 ms database latency: one round of 100 trucks took **13.4 s** with the Part 3 code – longer than the 10 s
 between readings, so it would fall behind – and **2.4 s** after the Part 4 changes (fleet snapshot, one transaction per truck,
 batched writes). Evidence files are kept with the Part 4 report.
