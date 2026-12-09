@@ -52,7 +52,7 @@ services:
       TRIGGER_MODE: http
       SESSION_SIGNING_KEY: ${SESSION_SIGNING_KEY:?run python3 scripts/init_local.py}
       FAULTS_READ_TOKEN: ${FAULTS_READ_TOKEN:?run python3 scripts/init_local.py}
-      OPERATOR_EMAILS: '{"dispatcher@greenops.local": "Local dispatcher"}'
+      OPERATOR_EMAILS: '{"dispatcher@greenops.local": "Local dispatcher", "github:local-github-dispatcher": "Local GitHub dispatcher"}'
       INGESTION_TOKEN: ${INGESTION_TOKEN:?run python3 scripts/init_local.py}
       MAIL_RELAY_TOKEN: ${MAIL_RELAY_TOKEN:?run python3 scripts/init_local.py}
       DELIVERY_CALLBACK_TOKEN: ${DELIVERY_CALLBACK_TOKEN:?run python3 scripts/init_local.py}

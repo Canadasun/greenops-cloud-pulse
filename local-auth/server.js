@@ -3,7 +3,7 @@
 const http = require('node:http');
 const { tokenResponse } = require('../swa-api/src/token');
 const PEOPLE = { 'dispatcher@greenops.local': 'Local dispatcher (may act)', 'visitor@greenops.local': 'Local visitor (may view)' };
-const GITHUB_PEOPLE = { 'local-github-visitor': 'Local GitHub visitor (may view)' };
+const GITHUB_PEOPLE = { 'local-github-dispatcher': 'Local GitHub dispatcher (may act)', 'local-github-visitor': 'Local GitHub visitor (may view)' };
 const COOKIE = 'StaticWebAppsAuthCookie';
 const principal = who => ({ identityProvider: GITHUB_PEOPLE[who] ? 'github' : 'aad', userId: who, userDetails: who, userRoles: ['anonymous', 'authenticated'] });
 const person = req => { const m = (req.headers.cookie || '').match(new RegExp(`${COOKIE}=([^;]+)`)); const who = m && decodeURIComponent(m[1]); return who && (PEOPLE[who] || GITHUB_PEOPLE[who]) ? who : null; };
