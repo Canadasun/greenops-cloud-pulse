@@ -103,6 +103,19 @@ docker compose up -d --build        # 3. build and start all 10 services (first 
 docker compose down                 # 5. stop everything
 ```
 
+**Notes for Windows**
+
+Use Git Bash (comes with Git for Windows) for these steps.
+
+- `python3 : The term 'python3' is not recognized`: Windows installs Python as `py`. Run `python3() { py "$@"; }; export -f python3` first, in the same Git Bash window.
+- `execvpe(/bin/bash) failed: No such file or directory`: PowerShell sent `bash` to WSL. Run the command in Git Bash instead.
+- `make_certs.sh` prints nothing and `broker/certs` only has `ca.key`: Git Bash turned `-subj "/CN=..."` into a Windows path. Delete the partial files and run it again with `MSYS_NO_PATHCONV=1`:
+  ```bash
+  rm -rf broker/certs/ca.key broker/certs/ca.cnf broker/certs/ca-db
+  MSYS_NO_PATHCONV=1 bash scripts/make_certs.sh
+  ```
+- `CA already exists; refusing to replace device identities`: an earlier run left `ca.key` behind. Delete the partial files with the `rm` line above, then run step 2 again.
+
 To try an alert: open the dashboard, choose **Sign in** and pick **Local dispatcher (may act)** (the other sample person may only
 view). Open **System → Demo fault scenarios** and set TRK-003 to **Compressor failure** or TRK-001 to **Humidity**. About a minute
 later the alert appears on the dashboard and its email arrives in the inbox at http://localhost:8025.
