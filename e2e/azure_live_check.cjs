@@ -1,5 +1,5 @@
 // Feature-by-feature check of the LIVE Azure deployment in Chromium (Part 1, Table 3: F1–F12). All roles.
-// Usage (add GREENOPS_SMS=off while no sms_phones are set): GREENOPS_URL=https://<static web app> GREENOPS_API=https://<function app>/api GREENOPS_OPERATOR_EMAIL=<operator> \
+// Usage (add HEADED=1 to watch it in a window; add GREENOPS_SMS=off while no sms_phones are set): GREENOPS_URL=https://<static web app> GREENOPS_API=https://<function app>/api GREENOPS_OPERATOR_EMAIL=<operator> \
 //        SESSION_SIGNING_KEY=$(terraform -chdir=infra/terraform output -raw session_signing_key) \
 //        node e2e/azure_live_check.cjs [screenshot-dir]
 // Before running, use the demo faults: TRK-001 humidity, TRK-003 compressor, TRK-002 door, TRK-005 offline, TRK-004 delay (past its ETA).
@@ -21,7 +21,8 @@ const openAlerts = async () => (await getJson('/alerts?status=OPEN')).body.items
 (async () => {
   assert(url && api && email && key, 'set GREENOPS_URL, GREENOPS_API, GREENOPS_OPERATOR_EMAIL and SESSION_SIGNING_KEY');
   fs.mkdirSync(out, { recursive: true });
-  const browser = await chromium.launch({ headless: true, executablePath: process.env.CHROMIUM_PATH || undefined });
+  // HEADED=1 opens a visible window (SLOWMO=<ms> slows each action down) to rehearse what the video shows.
+  const browser = await chromium.launch({ headless: !process.env.HEADED, slowMo: Number(process.env.SLOWMO || 0), executablePath: process.env.CHROMIUM_PATH || undefined });
   const page = await browser.newPage({ viewport: { width: 1440, height: 1000 } }), errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
   const truckCalls = [];
